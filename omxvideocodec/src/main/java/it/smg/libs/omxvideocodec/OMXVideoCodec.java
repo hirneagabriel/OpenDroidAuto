@@ -84,8 +84,11 @@ public class OMXVideoCodec {
     }
 
     private boolean isSps(ByteBuffer buf) {
-        boolean sps = (buf.get(4) & 0x1f ) == 7;
-        return sps;
+        // 4-byte start code + NAL header; get(4) on a shorter frame threw into the protocol thread that delivered it
+        if (buf.limit() < 5) {
+            return false;
+        }
+        return (buf.get(4) & 0x1f) == 7;
     }
 
     /** {frames rendered, peak decoder input queue length, arrival-to-screen avg ms, max ms} since the previous call. */

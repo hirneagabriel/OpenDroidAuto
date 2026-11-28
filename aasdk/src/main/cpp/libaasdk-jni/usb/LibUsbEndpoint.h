@@ -13,7 +13,7 @@ namespace aasdk
 namespace usb
 {
 
-class LibUsbEndpoint: public IUSBEndpoint, boost::noncopyable
+class LibUsbEndpoint: public IUSBEndpoint, public std::enable_shared_from_this<LibUsbEndpoint>, boost::noncopyable
 {
 public:
     LibUsbEndpoint(LibUsbDevice::Pointer libUsbDevice, aasdk::io::ioService& ioService, const libusb_endpoint_descriptor* endpoint);
@@ -25,7 +25,14 @@ public:
     void cancelTransfers() override;
 
 private:
-    typedef std::unordered_map<libusb_transfer*, Promise::Pointer> Transfers;
+    struct PendingTransfer {
+        Promise::Pointer promise;
+        // libusb calls transferHandler() on its own event thread with a raw pointer to us, possibly after the
+        // AOAPDevice that owned us was destroyed (cancelled transfers complete later); this keeps us alive until
+        // the last one has. transferHandler() always erases the entry, which breaks the cycle.
+        std::shared_ptr<LibUsbEndpoint> self;
+    };
+    typedef std::unordered_map<libusb_transfer*, PendingTransfer> Transfers;
 
     void transfer(libusb_transfer *transfer, Promise::Pointer promise);
     static void transferHandler(libusb_transfer *transfer);
@@ -33,9 +40,12 @@ private:
     LibUsbDevice::Pointer libUsbDevice_;
     aasdk::io::strand strand_;
     uint8_t endpointAddress_;
-    // cancelTransfers() runs on the session's stop thread while completions are handled on the strand
+    // reached from the strand (submit), libusb's event thread (completion) and the session's stop thread (cancel)
     std::mutex transfersMutex_;
     Transfers transfers_;
+    // set by cancelTransfers(), which only the session teardown calls: the session's io_service is deleted right
+    // after, so late results must not be posted to it, and nothing new may be submitted
+    bool stopped_ = false;
 };
 
 }

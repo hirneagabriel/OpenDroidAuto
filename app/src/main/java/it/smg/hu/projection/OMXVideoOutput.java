@@ -58,9 +58,11 @@ public class OMXVideoOutput extends VideoOutput implements VideoStats.DecoderSta
         return true;
     }
 
+    // synchronized with stop(): frames keep arriving on a protocol thread while the session is torn down, and
+    // feeding one to the native codec stop() just deleted is a use-after-free. Feeding never blocks (it only queues).
     @Keep
     @Override
-    public void write(long timestamp, ByteBuffer data) {
+    public synchronized void write(long timestamp, ByteBuffer data) {
         VideoStats.instance().onFrame(data.limit());
         if (configured_ && running_) {
             if (Log.isVerbose()) Log.v(TAG, "video message size: " + data.limit());
