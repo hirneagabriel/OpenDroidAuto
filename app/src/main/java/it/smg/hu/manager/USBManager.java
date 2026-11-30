@@ -157,24 +157,6 @@ public class USBManager {
         }
     };
 
-    /**
-     * False for devices that only have mass storage, hub or printer interfaces, which a phone never shows on its own
-     * (in MTP, PTP, MIDI or tethering mode it looks vendor specific, still image or CDC). Devices without interfaces
-     * are let through.
-     */
-    static boolean maybePhone(UsbDevice device){
-        int count = device.getInterfaceCount();
-        if (count == 0) return true;
-        for (int i = 0; i < count; i++) {
-            int cls = device.getInterface(i).getInterfaceClass();
-            if (cls != UsbConstants.USB_CLASS_MASS_STORAGE && cls != UsbConstants.USB_CLASS_HUB
-                    && cls != UsbConstants.USB_CLASS_PRINTER) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** The phone's identity for remembering it: its USB serial, or manufacturer and model when it has none. */
     public static String deviceId(LibUsbDevice device){
         if (device.serial != null && !device.serial.isEmpty() && !"Unknown".equals(device.serial)) {
@@ -195,13 +177,6 @@ public class USBManager {
         // they are checked; asking permission for one of those put the system's USB dialog on the car's screen
         if (!usbManager_.getDeviceList().containsKey(device.getDeviceName())) {
             if (Log.isInfo()) Log.i(TAG, "device " + device.getDeviceName() + " is already gone, ignoring it");
-            return false;
-        }
-
-        // the car's USB port also gets the log stick, card readers and hubs; asking those for permission and
-        // switching them to Android Auto can't work, and each AOAP request blocks this thread for its 2 s timeout
-        if (!maybePhone(device)) {
-            if (Log.isInfo()) Log.i(TAG, "device " + device.getDeviceName() + " (" + String.format("%04x:%04x", device.getVendorId(), device.getProductId()) + ") is storage/hub/printer only, ignoring it");
             return false;
         }
 

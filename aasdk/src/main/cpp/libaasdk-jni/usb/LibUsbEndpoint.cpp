@@ -113,33 +113,32 @@ void LibUsbEndpoint::transferHandler(libusb_transfer *transfer) {
     // Handled here on libusb's event thread, not posted to the strand: once the session's io_service is stopped a
     // posted handler never runs, so the transfer was never freed and, with the endpoint already gone, a late
     // completion touched freed memory. resolve()/reject() post to the promise's own strand, so this is safe.
-    Promise::Pointer promise;
     std::shared_ptr<LibUsbEndpoint> self; // keeps the endpoint alive to the end of this function
-    bool stopped;
-    {
-        // take it out of the list before it is freed, so cancelTransfers() can't touch it any more
-        std::lock_guard<std::mutex> lock(endpoint->transfersMutex_);
-        auto it = endpoint->transfers_.find(transfer);
-        if(it == endpoint->transfers_.end()) {
-            if (Log::isWarn()) Log_w("transfer not found in list");
-            return;
-        }
-        promise = std::move(it->second.promise);
-        self = std::move(it->second.self);
-        endpoint->transfers_.erase(it);
-        stopped = endpoint->stopped_;
+    // the lock is held until the promise is resolved: cancelTransfers() sets stopped_ under it, and USBTransport::stop()
+    // resets the strands the promises post to only after cancelTransfers() returned, so a result is either posted
+    // before the strands go or dropped, never posted into a strand being reset
+    std::lock_guard<std::mutex> lock(endpoint->transfersMutex_);
+    auto it = endpoint->transfers_.find(transfer);
+    if(it == endpoint->transfers_.end()) {
+        if (Log::isWarn()) Log_w("transfer not found in list");
+        return;
     }
+    Promise::Pointer promise = std::move(it->second.promise);
+    self = std::move(it->second.self);
+    // out of the list before it is freed, so cancelTransfers() can't touch it any more
+    endpoint->transfers_.erase(it);
 
     const auto status = transfer->status;
     const auto actualLength = transfer->actual_length;
     libusb_free_transfer(transfer);
 
-    if (stopped) {
+    if (endpoint->stopped_) {
         // the session is being torn down and its io_service may already be deleted: drop the result
         if (Log::isDebug()) Log_d("transfer finished after cancel (status %d), result dropped", status);
         return;
     }
 
+    // resolve()/reject() only post to the promise's strand, they never run the handler here
     if(status == LIBUSB_TRANSFER_COMPLETED) {
         promise->resolve(actualLength);
     } else {

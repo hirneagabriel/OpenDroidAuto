@@ -167,7 +167,7 @@ Java_it_smg_libs_aasdk_projection_InputDevice_nativeSetup(JNIEnv *env, jobject t
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_it_smg_libs_aasdk_projection_InputDevice_sendButtonEvent(JNIEnv *env, jobject thiz, jint action,
+Java_it_smg_libs_aasdk_projection_InputDevice_nativeSendButtonEvent(JNIEnv *env, jobject thiz, jint action,
                                                              jint code) {
     JInputDevice::Pointer jInputDevice = JInputDevice::getJInputDevice(env, thiz);
 
@@ -192,7 +192,7 @@ Java_it_smg_libs_aasdk_projection_InputDevice_sendButtonEvent(JNIEnv *env, jobje
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_it_smg_libs_aasdk_projection_InputDevice_sendTouchEvent(JNIEnv *env, jobject thiz, jint action,
+Java_it_smg_libs_aasdk_projection_InputDevice_nativeSendTouchEvent(JNIEnv *env, jobject thiz, jint action,
                            jint index, jobjectArray actions) {
     JInputDevice::Pointer jInputDevice = JInputDevice::getJInputDevice(env, thiz);
 
