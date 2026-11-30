@@ -544,7 +544,8 @@ public class Settings {
         public final static String ADVANCED_LOG_PROTOCOL = "logProtocol";
         public final static String ADVANCED_THREADS_NUM = "threads";
         public final static String ADVANCED_ENABLE_HONDA_INTEGRATION = "enablehondaintegration";
-        public final static String ADVANCED_ENABLE_HONDA_MIC_VR = "enablehondamicvr";
+        // was "enablehondamicvr", on by default; renamed 2026-11-28 so every install starts with it off
+        public final static String ADVANCED_ENABLE_HONDA_MIC_VR = "carvoicemode";
         public final static String ADVANCED_SW_MODE = "swmode";
         public final static String ADVANCED_MODEMGRAUDIO_IDX = "modemgridx";
         public final static String ADVANCED_SW_IDX = "steeringwheelidx";
@@ -557,7 +558,8 @@ public class Settings {
         public final static boolean ADVANCED_LOG_PROTOCOL_DEFAULT_VALUE = false;
         public final static int ADVANCED_THREADS_NUM_DEFAULT_VALUE = 4;
         public final static boolean ADVANCED_ENABLE_HONDA_INTEGRATION_DEFAULT_VALUE = true;
-        public final static boolean ADVANCED_ENABLE_HONDA_MIC_VR_DEFAULT_VALUE = true;
+        // off: the car's voice mode takes the microphone and Android Auto hears silence (measured on the car)
+        public final static boolean ADVANCED_ENABLE_HONDA_MIC_VR_DEFAULT_VALUE = false;
         public final static String ADVANCED_SW_MODE_DEFAULT_VALUE = "SW SERVICE";
         public final static int ADVANCED_MODEMGRAUDIO_IDX_DEFAULT_VALUE = 213; // 223 appmode, 220 appmodepic, 213 3rd party, 214 3rd party pic, 197 bt, 92 cam, 98 cd, 196 dab, 216 hdmi, 201 ipod, 222 mirrolink, 221 mirrorlink pic, 255 off, 87 phone, 198 tel rcv, 199 usb audio, 133 voicetag, 136 siri, 96 radio
         public final static boolean ADVANCED_RESOURCE_MONITOR_DEFAULT_VALUE = false;

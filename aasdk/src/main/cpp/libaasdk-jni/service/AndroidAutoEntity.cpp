@@ -251,6 +251,11 @@ void AndroidAutoEntity::triggerQuitOnError(const aasdk::error::Error& e)
 {
     if(eventHandler_ != nullptr)
     {
+        if(isQuitting_.exchange(true))
+        {
+            if(Log::isDebug()) Log_d("already quitting, ignoring another quit");
+            return;
+        }
         eventHandler_->onAndroidAutoQuitOnError(e);
     }
 }
@@ -259,6 +264,11 @@ void AndroidAutoEntity::triggerQuit()
 {
     if(eventHandler_ != nullptr)
     {
+        if(isQuitting_.exchange(true))
+        {
+            if(Log::isDebug()) Log_d("already quitting, ignoring another quit");
+            return;
+        }
         eventHandler_->onAndroidAutoQuit();
     }
 }

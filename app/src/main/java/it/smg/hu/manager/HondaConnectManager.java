@@ -416,10 +416,7 @@ public class HondaConnectManager {
 
     public void stopMicSession() {
         if (Log.isDebug()) Log.d(TAG, "stopping MicSession -> boundToEcNcService= " + boundToEcNcService_);
-        if (!settings_.advanced.hondaMicVrEnabled()){
-            if (Log.isDebug()) Log.d(TAG, "mic disabled");
-            return;
-        }
+        // not gated on the setting: switched off mid-session, a started voice mode must still be ended
 
         if (boundToEcNcService_) {
             // end it whenever we asked for it: a failed startVR can still leave the car in voice mode, media muted
@@ -461,10 +458,7 @@ public class HondaConnectManager {
     }
 
     private void unbindFromEcNcService() {
-        if (!settings_.advanced.hondaMicVrEnabled()){
-            if (Log.isDebug()) Log.d(TAG, "mic disabled");
-            return;
-        }
+        // not gated on the setting, as stopMicSession
 
         if (boundToEcNcService_) {
             if (Log.isDebug()) Log.d(TAG, "Request unbinding to service " + IEcNcService.class.getName());

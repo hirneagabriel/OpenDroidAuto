@@ -229,8 +229,13 @@ public class ODAService extends Service implements IAndroidAutoEntityEventHandle
 
         if (Log.isInfo()) Log.i(TAG, "Stop");
 
-        if (Settings.instance().advanced.hondaIntegrationEnabled()){
-            HondaConnectManager.instance().endAudioBinding();
+        if (Settings.instance().advanced.hondaIntegrationEnabled() && HondaConnectManager.instance() != null){
+            // the car's services must never keep the session from ending
+            try {
+                HondaConnectManager.instance().endAudioBinding();
+            } catch (Throwable t) {
+                Log.e(TAG, "error ending the Honda audio binding", t);
+            }
         }
 
         if (androidAutoEntity_ != null) {

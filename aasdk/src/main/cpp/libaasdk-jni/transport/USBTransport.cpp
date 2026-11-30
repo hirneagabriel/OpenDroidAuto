@@ -68,13 +68,14 @@ void USBTransport::stop()
 {
     if (Log::isDebug()) Log_d("stop");
     isStopping_ = true;
-    receiveStrand_ = boost::none;
-    sendStrand_ = boost::none;
-    sendQueue_.clear();
+    // cancel first: once cancelTransfers() returned no completion posts any more, so the strands can go
     if (Log::isDebug()) Log_d("stop usb inendpoint");
     aoapDevice_->getInEndpoint().cancelTransfers();
     if (Log::isDebug()) Log_d("stop usb outendpoint");
     aoapDevice_->getOutEndpoint().cancelTransfers();
+    receiveStrand_ = boost::none;
+    sendStrand_ = boost::none;
+    sendQueue_.clear();
     if (Log::isInfo()) Log_d("stopped");
 
 }

@@ -50,12 +50,23 @@
                 android:id="@+id/enable_hondaintegration"
                 style="@style/SettingsSwitch" />
         </LinearLayout>
-        <CheckBox
-            android:id="@+id/enable_hondamicvr"
-            style="@style/SettingsToggle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/advanced_settings_enablehondamicvr" />
+        <LinearLayout
+            style="@style/SettingsRow"
+            android:background="@drawable/row_bg"
+            android:clickable="true"
+            android:tag="toggle_row">
+            <LinearLayout style="@style/SettingsLabelBox">
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:text="@string/advanced_settings_enablehondamicvr" />
+                <TextView
+                    style="@style/SettingsSummary"
+                    android:text="@string/advanced_settings_enablehondamicvr_summary" />
+            </LinearLayout>
+            <CheckBox
+                android:id="@+id/enable_hondamicvr"
+                style="@style/SettingsSwitch" />
+        </LinearLayout>
         <LinearLayout style="@style/SettingsRow">
             <LinearLayout style="@style/SettingsLabelBox">
                 <TextView

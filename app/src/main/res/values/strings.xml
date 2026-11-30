@@ -63,7 +63,8 @@
 	<string name="advanced_settings_enablewifi">Wi-Fi connection</string>
 	<string name="advanced_settings_resource_monitor">Log CPU and memory use</string>
 	<string name="advanced_settings_enablehondaintegration">Honda integration</string>
-	<string name="advanced_settings_enablehondamicvr">Use the car\'s microphone for voice commands</string>
+	<string name="advanced_settings_enablehondamicvr">Car voice mode while Android Auto listens</string>
+	<string name="advanced_settings_enablehondamicvr_summary">Leave off: on this car its voice mode takes the microphone and Android Auto hears nothing</string>
 	<string name="advanced_settings_logLevel">Log level</string>
 	<string name="advanced_settings_logProtocol">Log protocol messages</string>
 	<string name="advanced_settings_threads">Protocol threads</string>

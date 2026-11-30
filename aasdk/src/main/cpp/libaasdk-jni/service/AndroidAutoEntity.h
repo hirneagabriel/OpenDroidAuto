@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <boost/asio.hpp>
 #include <configuration/IConfiguration.h>
 #include "transport/ITransport.hpp"
@@ -78,6 +79,8 @@ private:
     ServiceList serviceList_;
     IPinger::Pointer pinger_;
     IAndroidAutoEntityEventHandler::Pointer eventHandler_;
+    // the session ends once: a USB error usually fails both directions and the pinger too, each reporting it
+    std::atomic<bool> isQuitting_{false};
 };
 
 }

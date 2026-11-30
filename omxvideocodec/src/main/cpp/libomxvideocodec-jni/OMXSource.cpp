@@ -164,6 +164,8 @@ void OMXSource::queueBuffer(MediaBuffer* buffer){
         if (!parked_.empty()) {
             forwardCond_.notify_one();
         }
+    } else {
+        buffer->release(); // stopping: nobody will read it
     }
 }
 
